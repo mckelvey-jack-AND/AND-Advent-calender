@@ -107,7 +107,7 @@ export default function AdventGrid({
   };
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
       {days.map((item) => {
         const padded = formatDay(item.day);
 
