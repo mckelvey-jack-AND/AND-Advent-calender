@@ -1,7 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import type { PublicDay } from "@/lib/advent-store";
+
+const BROWSER_OPENED_KEY = "advent_browser_opened_days";
 
 function formatDay(day: number) {
   return String(day).padStart(2, "0");
@@ -24,7 +26,7 @@ function FestiveBackdrop() {
         className="text-amber-500/20"
       >
         <path d="M0-22v44M-22 0h44M-15.5-15.5l31 31M15.5-15.5l-31 31" />
-        <path d="m-4-16 4 4 4-4M-4 16l4-4 4 4M-16-4l4 4-4 4M16-4l-4 4 4 4" />
+        <path d="m-4-16 4 4 4-4M-4 16l4-4 4 4M-16-4l4 4-4 4M16-4l4 4-4 4" />
       </g>
       {/* Twinkling stars */}
       <path
@@ -48,6 +50,36 @@ export default function AdventGrid({
 }) {
   const [days, setDays] = useState<PublicDay[]>(initialDays);
   const [loadingDay, setLoadingDay] = useState<number | null>(null);
+  const [openedInBrowser, setOpenedInBrowser] = useState<number[]>([]);
+
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(BROWSER_OPENED_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        setOpenedInBrowser(parsed.map(Number).filter(Number.isInteger));
+      }
+    } catch {
+      // Ignore localStorage errors in restricted browser modes
+    }
+  }, []);
+
+  function recordBrowserOpen(day: number) {
+    setOpenedInBrowser((prev) => {
+      if (prev.includes(day)) return prev;
+      const updated = [...prev, day].sort((a, b) => a - b);
+      try {
+        window.localStorage.setItem(
+          BROWSER_OPENED_KEY,
+          JSON.stringify(updated),
+        );
+      } catch {
+        // Ignore localStorage errors
+      }
+      return updated;
+    });
+  }
 
   const handleReveal = async (dayNumber: number) => {
     setLoadingDay(dayNumber);
@@ -61,6 +93,7 @@ export default function AdventGrid({
       if (!res.ok) return;
       const data = await res.json();
 
+      recordBrowserOpen(dayNumber);
       setDays((prev) =>
         prev.map((d) =>
           d.day === dayNumber
@@ -102,6 +135,7 @@ export default function AdventGrid({
 
         // State 2 & 3: 3D Flip Card (Wrapped Present -> Festive Unveiled Card)
         const isOpen = item.status === "revealed";
+        const wasOpenedHere = openedInBrowser.includes(item.day);
 
         return (
           <div
@@ -123,7 +157,7 @@ export default function AdventGrid({
                 onClick={() => handleReveal(item.day)}
                 aria-hidden={isOpen}
                 tabIndex={isOpen ? -1 : 0}
-                className="group absolute inset-0 w-full h-full p-5 rounded-2xl bg-gradient-to-br from-[#d82036] via-[#c4192e] to-[#991122] text-white shadow-lg shadow-[#d82036]/25 hover:brightness-110  text-left flex flex-col justify-between overflow-hidden transition-all cursor-pointer"
+                className="group absolute inset-0 w-full h-full p-5 rounded-2xl bg-gradient-to-br from-[#d82036] via-[#c4192e] to-[#991122] text-white shadow-lg shadow-[#d82036]/25 hover:brightness-110 text-left flex flex-col justify-between overflow-hidden transition-all cursor-pointer"
                 style={{ backfaceVisibility: "hidden" }}
               >
                 {/* Vertical & Horizontal Gold Gift Ribbons */}
@@ -155,7 +189,7 @@ export default function AdventGrid({
                 {/* Bottom Row */}
                 <div className="relative z-10 flex items-center justify-between w-full">
                   <span className="text-sm font-bold tracking-wide drop-shadow-sm">
-                    Unwrap
+                    {loadingDay === item.day ? "Opening..." : "Unwrap"}
                   </span>
                   <span
                     aria-hidden="true"
