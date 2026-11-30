@@ -19,7 +19,8 @@ async function CalendarSection() {
 
         <p className="text-base md:text-lg text-neutral-600 mt-4 leading-relaxed">
           Every weekday up to Christmas Eve unlocks a random winner and a prize.
-          Select an open tile to reveal who&apos;s won.
+          Could it be you? Check back each day to see if your name has been
+          drawn, and what prize you’ve won!
         </p>
       </header>
 
