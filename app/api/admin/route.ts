@@ -1,25 +1,54 @@
+import crypto from "crypto";
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { buildSchedule, readStore, writeStore } from "@/lib/advent-store";
 
 const COOKIE_NAME = "advent_admin_session";
 
-async function isAuthenticated() {
-  const cookieStore = await cookies();
-  return cookieStore.get(COOKIE_NAME)?.value === process.env.ADMIN_CODE;
+function safeEqual(a: string, b: string): boolean {
+  const bufA = Buffer.from(a);
+  const bufB = Buffer.from(b);
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
 }
 
-// Login with server-side passcode
+function getSessionToken(): string | null {
+  const secret = process.env.ADMIN_CODE;
+  if (!secret) return null;
+  return crypto
+    .createHmac("sha256", secret)
+    .update("advent-admin-session")
+    .digest("hex");
+}
+
+async function isAuthenticated(): Promise<boolean> {
+  const expected = getSessionToken();
+  if (!expected) return false;
+
+  const cookieStore = await cookies();
+  const actual = cookieStore.get(COOKIE_NAME)?.value;
+  if (!actual) return false;
+
+  return safeEqual(actual, expected);
+}
+
+// Login with server-side passcode and set hashed HttpOnly cookie
 export async function POST(request: Request) {
   const { code } = await request.json();
   const secret = process.env.ADMIN_CODE;
+  const token = getSessionToken();
 
-  if (!secret || code !== secret) {
+  if (
+    typeof code !== "string" ||
+    !secret ||
+    !token ||
+    !safeEqual(code, secret)
+  ) {
     return NextResponse.json({ error: "Invalid code" }, { status: 401 });
   }
 
   const response = NextResponse.json({ ok: true });
-  response.cookies.set(COOKIE_NAME, secret, {
+  response.cookies.set(COOKIE_NAME, token, {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
@@ -34,7 +63,8 @@ export async function GET() {
   if (!(await isAuthenticated())) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-  return NextResponse.json(readStore());
+  const store = await readStore();
+  return NextResponse.json(store);
 }
 
 // Update lists & re-shuffle, or close all doors
@@ -44,17 +74,17 @@ export async function PUT(request: Request) {
   }
 
   const body = await request.json();
-  const store = readStore();
+  const store = await readStore();
 
   if (body.action === "close_doors") {
     store.revealedDays = [];
-    writeStore(store);
+    await writeStore(store);
     return NextResponse.json(store);
   }
 
   if (body.action === "shuffle") {
     const next = buildSchedule(store.year, body.users, body.prizes);
-    writeStore(next);
+    await writeStore(next);
     return NextResponse.json(next);
   }
 
