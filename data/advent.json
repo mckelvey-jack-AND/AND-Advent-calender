@@ -1,0 +1,193 @@
+{
+  "year": 2026,
+  "users": [
+    "Aaron Costello",
+    "Adeye Adegbenga",
+    "Al Mackie",
+    "Alex Hole",
+    "Alex King",
+    "Ammarr Hafiz",
+    "Anna Hughes",
+    "Ayman Khan",
+    "Babs Comoglio",
+    "Ben Scott",
+    "Bob Poole",
+    "Bradley Gallagher",
+    "Byron Skoutaris",
+    "Caroline Quinlan",
+    "Catarina Martins",
+    "Charlotte Rimmer",
+    "Cillian Hynes",
+    "Demi O'Gorman",
+    "Desi Vasileva",
+    "Emily Lewthwaite",
+    "Faye Murdoch",
+    "Helan Rapp",
+    "Helen Smith",
+    "Ian Manton",
+    "Imran Azam",
+    "Jack McKelvey",
+    "Jacob Shaw",
+    "James Hague",
+    "James Murphy",
+    "Jamie Nicholson",
+    "Jamie Pullen",
+    "Janne Kaariainen",
+    "Jay Harper-Harrison",
+    "Jeanette Dyson",
+    "Joe Bushnell",
+    "John Bintu",
+    "John Dearden",
+    "John Mercer",
+    "Julie McNeice",
+    "Karina Sodipo",
+    "Katie Duffy",
+    "Katie Spencer",
+    "Keith Magill",
+    "Kelechi Emeana",
+    "Kerem Baybars",
+    "Kully Patel",
+    "Laura Mazzola",
+    "Lewis Campbell",
+    "Ligita Serpenskaite",
+    "Llara Geddes",
+    "Louis Pickering",
+    "Mark Dore",
+    "Mark Hibbert",
+    "Mark Quinn",
+    "Mark Shaw",
+    "Mary Nkemasong",
+    "Matt Allingham",
+    "Matt Cummings",
+    "Matt Edwards",
+    "Matthias Elsner",
+    "Maz Wainman",
+    "Michael Kennedy",
+    "Michael Smith",
+    "Mike Emery",
+    "Mike Percival",
+    "Mohammed Luhishi",
+    "Nigel Jones",
+    "Niyati Gupta",
+    "Opeoluwa oke",
+    "Paul Hinchliffe",
+    "Perminder Dhillon",
+    "Phil Holt",
+    "Poonam Mohankumar",
+    "Priya Sidpura",
+    "Rachel Brown",
+    "Raman Lidher",
+    "Rebecca Lee",
+    "Rob Jones",
+    "Rob Mansfield",
+    "Sam Smith",
+    "Samuel Yau",
+    "Shaz Jalota",
+    "Sheron Morgan",
+    "Tia Patel",
+    "Tomas Ciernik",
+    "Vanita Vishram",
+    "Victoria Lowcock",
+    "Viktoria Popovici",
+    "Yasir Satti",
+    "Zarrar Malik",
+    "Zeid Kabbara"
+  ],
+  "prizes": [
+    {
+      "name": "A Box of Celebrations",
+      "quantity": 4
+    },
+    {
+      "name": "A Box of Heroes",
+      "quantity": 4
+    },
+    {
+      "name": "A Lindt reindeer",
+      "quantity": 5
+    },
+    {
+      "name": "Cadbury Milk Tray",
+      "quantity": 3
+    },
+    {
+      "name": "A Box of Ferrero Rocher",
+      "quantity": 2
+    }
+  ],
+  "assignments": {
+    "1": {
+      "user": "Matt Cummings",
+      "prize": "Cadbury Milk Tray"
+    },
+    "2": {
+      "user": "Keith Magill",
+      "prize": "A Lindt reindeer"
+    },
+    "3": {
+      "user": "Jack McKelvey",
+      "prize": "A Box of Celebrations"
+    },
+    "4": {
+      "user": "Shaz Jalota",
+      "prize": "A Box of Ferrero Rocher"
+    },
+    "7": {
+      "user": "Sam Smith",
+      "prize": "A Box of Celebrations"
+    },
+    "8": {
+      "user": "Viktoria Popovici",
+      "prize": "Cadbury Milk Tray"
+    },
+    "9": {
+      "user": "Rob Jones",
+      "prize": "A Box of Celebrations"
+    },
+    "10": {
+      "user": "Niyati Gupta",
+      "prize": "A Lindt reindeer"
+    },
+    "11": {
+      "user": "Alex Hole",
+      "prize": "A Box of Ferrero Rocher"
+    },
+    "14": {
+      "user": "Zarrar Malik",
+      "prize": "A Box of Celebrations"
+    },
+    "15": {
+      "user": "Laura Mazzola",
+      "prize": "A Box of Heroes"
+    },
+    "16": {
+      "user": "Mike Emery",
+      "prize": "A Box of Heroes"
+    },
+    "17": {
+      "user": "Emily Lewthwaite",
+      "prize": "A Box of Heroes"
+    },
+    "18": {
+      "user": "Jay Harper-Harrison",
+      "prize": "A Lindt reindeer"
+    },
+    "21": {
+      "user": "Aaron Costello",
+      "prize": "A Lindt reindeer"
+    },
+    "22": {
+      "user": "Katie Spencer",
+      "prize": "A Lindt reindeer"
+    },
+    "23": {
+      "user": "Paul Hinchliffe",
+      "prize": "A Box of Heroes"
+    },
+    "24": {
+      "user": "Mark Quinn",
+      "prize": "Cadbury Milk Tray"
+    }
+  },
+  "revealedDays": []
+}
