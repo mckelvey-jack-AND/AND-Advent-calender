@@ -303,11 +303,6 @@ export default function AdventGrid({
                               {isOpen ? (item.prize ?? "Mystery Prize") : ""}
                             </span>
                           </div>
-                          {wasOpenedHere && (
-                            <p className="text-[10px] font-semibold uppercase tracking-wider text-neutral-500 pt-0.5">
-                              Opened on this device
-                            </p>
-                          )}
                         </div>
                       </div>
                     </div>
