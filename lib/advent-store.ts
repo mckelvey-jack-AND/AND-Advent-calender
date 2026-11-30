@@ -64,11 +64,14 @@ const DEFAULT_PRIZES: PrizeItem[] = [
 ];
 
 export function getServerToday(): Date {
-  if (process.env.NODE_ENV !== "production" && process.env.MOCK_DATE) {
+  // Remove or guard with `process.env.NODE_ENV !== "production"` once testing is complete
+  if (process.env.MOCK_DATE) {
     const [y, m, d] = process.env.MOCK_DATE.split("-").map(Number);
-    const mocked = new Date(y, m - 1, d);
-    mocked.setHours(0, 0, 0, 0);
-    return mocked;
+    if (y && m && d) {
+      const mocked = new Date(y, m - 1, d);
+      mocked.setHours(0, 0, 0, 0);
+      return mocked;
+    }
   }
 
   const now = new Date();
@@ -197,7 +200,9 @@ export async function getPublicCalendar(): Promise<{
     const weekday = doorDate.toLocaleDateString("en-GB", { weekday: "short" });
     const isLocked = doorDate.getTime() > now.getTime();
     const isToday = doorDate.getTime() === now.getTime();
-    const isRevealed = !isLocked && store.revealedDays.includes(day);
+    const isPast = doorDate.getTime() < now.getTime();
+    const isRevealed =
+      !isLocked && (isPast || store.revealedDays.includes(day));
 
     if (isLocked) {
       return { day, weekday, status: "locked", isToday: false };
