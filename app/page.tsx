@@ -1,8 +1,10 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { getPublicCalendar } from "@/lib/advent-store";
 import AdventGrid from "@/components/AdventGrid";
 
 async function CalendarSection() {
+  await connection();
   const { year, days } = await getPublicCalendar();
 
   return (
@@ -19,8 +21,8 @@ async function CalendarSection() {
         </h1>
 
         <p className="text-base md:text-lg text-neutral-600 mt-4 leading-relaxed">
-          Every weekday up to Christmas Eve unlocks a random winner and a unique
-          prize. Select an open tile to reveal who&apos;s won.
+          Every weekday up to Christmas Eve unlocks a random winner and a prize.
+          Select an open tile to reveal who&apos;s won.
         </p>
       </header>
 
@@ -29,7 +31,7 @@ async function CalendarSection() {
       <footer className="mt-16 pt-6 border-t border-neutral-200 flex flex-wrap items-center justify-between gap-4 text-xs text-neutral-500">
         <span>December {year} Advent Calendar</span>
         <span>
-          {days.length} unique winners · {days.length} daily prizes
+          {days.length} weekdays · {days.length} daily prizes
         </span>
       </footer>
     </>
