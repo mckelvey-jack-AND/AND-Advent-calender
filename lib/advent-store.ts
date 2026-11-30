@@ -65,7 +65,7 @@ const DEFAULT_PRIZES: PrizeItem[] = [
 
 export function getServerToday(): Date {
   // Remove or guard with `process.env.NODE_ENV !== "production"` once testing is complete
-  if (process.env.MOCK_DATE) {
+  if (process.env.NODE_ENV !== "production" && process.env.MOCK_DATE) {
     const [y, m, d] = process.env.MOCK_DATE.split("-").map(Number);
     if (y && m && d) {
       const mocked = new Date(y, m - 1, d);
