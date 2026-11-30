@@ -2,6 +2,8 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { getPublicCalendar } from "@/lib/advent-store";
 import AdventGrid from "@/components/AdventGrid";
+import SnowfallBackground from "@/components/SnowfallBackground";
+import FestiveStreetBackdrop from "@/components/FestiveStreetBackdrop";
 
 async function CalendarSection() {
   await connection();
@@ -9,15 +11,12 @@ async function CalendarSection() {
 
   return (
     <>
-      <header className="max-w-3xl mb-12">
-        <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-[#d82036] mb-4"></div>
-
-        <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight leading-[1.08] text-[#111111]">
-          {days.length} weekdays of prizes{" "}
-          <span className="text-[#d82036]">AND</span> daily winners.
+      <header className="relative mb-8 rounded-3xl bg-slate-950/55 px-6 py-7 backdrop-blur-[2px] ring-1 ring-white/10">
+        <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight text-white [text-shadow:0_2px_12px_rgba(0,0,0,0.75)]">
+          18 weekdays of prizes <span className="text-[#ff3b52]">AND</span>{" "}
+          daily winners.
         </h1>
-
-        <p className="text-base md:text-lg text-neutral-600 mt-4 leading-relaxed">
+        <p className="mt-3 max-w-2xl text-base md:text-lg text-slate-100 [text-shadow:0_1px_8px_rgba(0,0,0,0.75)]">
           Every weekday up to Christmas Eve unlocks a random winner and a prize.
           Could it be you? Check back each day to see if your name has been
           drawn, and what prize you’ve won!
@@ -31,20 +30,21 @@ async function CalendarSection() {
 
 export default function AdventCalendarPage() {
   return (
-    <main className="min-h-screen bg-white text-[#111111]">
-      <div className="h-1.5 w-full bg-[#d82036]" />
+    <div className="relative min-h-screen overflow-x-hidden">
+      <FestiveStreetBackdrop />
+      <SnowfallBackground />
 
-      <div className="max-w-7xl mx-auto px-6 py-12 md:py-16">
+      <main className="relative z-20 max-w-7xl mx-auto px-6 py-12 md:py-16">
         <Suspense
           fallback={
-            <div className="py-12 text-sm text-neutral-500">
+            <div className="py-12 text-sm text-slate-200">
               Loading calendar...
             </div>
           }
         >
           <CalendarSection />
         </Suspense>
-      </div>
-    </main>
+      </main>
+    </div>
   );
 }
