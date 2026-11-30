@@ -130,8 +130,6 @@ export function buildSchedule(
 }
 
 function getBlobsStore() {
-  // On Netlify runtimes, siteID and token are auto-detected;
-  // env fallbacks let you test locally outside Netlify CLI if needed.
   if (process.env.NETLIFY_SITE_ID && process.env.NETLIFY_API_TOKEN) {
     return getStore(STORE_NAME, {
       siteID: process.env.NETLIFY_SITE_ID,
@@ -141,28 +139,47 @@ function getBlobsStore() {
   return getStore(STORE_NAME);
 }
 
+function withTimeout<T>(promise: Promise<T>, ms = 4000): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      reject(new Error(`Netlify Blobs operation timed out after ${ms}ms`));
+    }, ms);
+
+    promise
+      .then((val) => {
+        clearTimeout(timer);
+        resolve(val);
+      })
+      .catch((err) => {
+        clearTimeout(timer);
+        reject(err);
+      });
+  });
+}
+
 export async function readStore(): Promise<AdventData> {
-  const blobStore = getBlobsStore();
-  const existing = (await blobStore.get(BLOB_KEY, {
-    type: "json",
-  })) as AdventData | null;
+  const fallbackYear = getServerToday().getFullYear();
 
-  if (!existing) {
-    const initial = buildSchedule(
-      getServerToday().getFullYear(),
-      DEFAULT_USERS,
-      DEFAULT_PRIZES,
-    );
-    await writeStore(initial);
-    return initial;
+  try {
+    const blobStore = getBlobsStore();
+    const existing = (await withTimeout(
+      blobStore.get(BLOB_KEY, { type: "json" }) as Promise<AdventData | null>,
+    )) as AdventData | null;
+
+    if (!existing) {
+      return buildSchedule(fallbackYear, DEFAULT_USERS, DEFAULT_PRIZES);
+    }
+
+    return existing;
+  } catch (err) {
+    console.error("Failed to read advent store from Netlify Blobs:", err);
+    return buildSchedule(fallbackYear, DEFAULT_USERS, DEFAULT_PRIZES);
   }
-
-  return existing;
 }
 
 export async function writeStore(data: AdventData): Promise<void> {
   const blobStore = getBlobsStore();
-  await blobStore.setJSON(BLOB_KEY, data);
+  await withTimeout(blobStore.setJSON(BLOB_KEY, data));
 }
 
 export async function getPublicCalendar(): Promise<{
