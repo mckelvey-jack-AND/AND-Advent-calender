@@ -13,8 +13,8 @@ async function CalendarSection() {
     <>
       <header className="relative mb-8 rounded-3xl bg-slate-950/55 px-6 py-7 backdrop-blur-[2px] ring-1 ring-white/10">
         <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight text-white [text-shadow:0_2px_12px_rgba(0,0,0,0.75)]">
-          18 weekdays of prizes <span className="text-[#ff3b52]">AND</span>{" "}
-          daily winners.
+          18 days of prizes <span className="text-[#ff3b52]">AND</span> daily
+          winners.
         </h1>
         <p className="mt-3 max-w-2xl text-base md:text-lg text-slate-100 [text-shadow:0_1px_8px_rgba(0,0,0,0.75)]">
           Every weekday up to Christmas Eve unlocks a random winner and a prize.
