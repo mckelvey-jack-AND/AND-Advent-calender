@@ -10,10 +10,7 @@ async function CalendarSection() {
   return (
     <>
       <header className="max-w-3xl mb-12">
-        <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-[#d82036] mb-4">
-          <span className="h-2 w-2 rounded-full bg-[#d82036]" />
-          December {year}
-        </div>
+        <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-[#d82036] mb-4"></div>
 
         <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight leading-[1.08] text-[#111111]">
           {days.length} weekdays of prizes{" "}
@@ -27,13 +24,6 @@ async function CalendarSection() {
       </header>
 
       <AdventGrid initialDays={days} />
-
-      <footer className="mt-16 pt-6 border-t border-neutral-200 flex flex-wrap items-center justify-between gap-4 text-xs text-neutral-500">
-        <span>December {year} Advent Calendar</span>
-        <span>
-          {days.length} weekdays · {days.length} daily prizes
-        </span>
-      </footer>
     </>
   );
 }

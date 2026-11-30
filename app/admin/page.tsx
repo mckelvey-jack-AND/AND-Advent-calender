@@ -368,6 +368,55 @@ export default function AdminPage() {
             Close All Doors (Keep Winners)
           </button>
         </div>
+
+        {/* Full Schedule Table */}
+        <div>
+          <h2 className="text-lg font-extrabold tracking-tight text-[#111111] mb-4">
+            Current {days.length}-Day Schedule
+          </h2>
+          <div className="overflow-x-auto border border-neutral-200 rounded-2xl">
+            <table className="w-full text-left text-sm">
+              <thead className="bg-[#F6F6F6] text-neutral-500 text-xs font-bold uppercase tracking-wider">
+                <tr>
+                  <th className="px-5 py-3.5">Date</th>
+                  <th className="px-5 py-3.5">Winner</th>
+                  <th className="px-5 py-3.5">Prize</th>
+                  <th className="px-5 py-3.5">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-neutral-200 bg-white">
+                {days.map((day) => {
+                  const entry = data.assignments[day];
+                  const isOpened = data.revealedDays.includes(day);
+                  return (
+                    <tr key={day} className="hover:bg-[#F6F6F6]/60">
+                      <td className="px-5 py-3 font-bold text-[#d82036]">
+                        {String(day).padStart(2, "0")} Dec
+                      </td>
+                      <td className="px-5 py-3 font-semibold text-[#111111]">
+                        {entry?.user ?? "—"}
+                      </td>
+                      <td className="px-5 py-3 text-neutral-600">
+                        {entry?.prize ?? "—"}
+                      </td>
+                      <td className="px-5 py-3">
+                        <span
+                          className={`text-xs font-semibold px-2.5 py-1 rounded-full ${
+                            isOpened
+                              ? "bg-[#111111] text-white"
+                              : "bg-[#F6F6F6] text-neutral-500"
+                          }`}
+                        >
+                          {isOpened ? "Revealed" : "Hidden"}
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
       </div>
     </main>
   );
