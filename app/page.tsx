@@ -1,6 +1,8 @@
 import { getPublicCalendar } from "@/lib/advent-store";
 import AdventGrid from "@/components/AdventGrid";
 
+export const dynamic = "force-dynamic";
+
 export default async function AdventCalendarPage() {
   const { year, days } = await getPublicCalendar();
 
