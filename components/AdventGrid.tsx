@@ -206,102 +206,109 @@ export default function AdventGrid({
                     className="relative w-full h-full transition-transform duration-700 ease-in-out"
                     style={{
                       transformStyle: "preserve-3d",
+                      WebkitTransformStyle: "preserve-3d",
                       transform: isOpen ? "rotateY(180deg)" : "rotateY(0deg)",
                     }}
                   >
                     {/* Front Face: Gift-Wrapped Christmas Door */}
-                    <button
-                      type="button"
-                      disabled={isOpen || loadingDay === item.day}
-                      onClick={() => handleReveal(item.day)}
-                      aria-hidden={isOpen}
-                      tabIndex={isOpen ? -1 : 0}
-                      className="group absolute inset-0 w-full h-full p-5 rounded-2xl bg-gradient-to-br from-[#d82036] via-[#c4192e] to-[#991122] text-white shadow-lg shadow-[#d82036]/25 hover:brightness-110 text-left flex flex-col justify-between overflow-hidden transition-all cursor-pointer"
-                      style={{ backfaceVisibility: "hidden" }}
-                    >
-                      {/* Vertical & Horizontal Gold Gift Ribbons */}
-                      <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-y-0 left-1/2 -translate-x-1/2 w-3 bg-gradient-to-b from-amber-200/30 via-amber-300/45 to-amber-200/30"
-                      />
-                      <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 h-3 bg-gradient-to-r from-amber-200/25 via-amber-300/45 to-amber-200/25"
-                      />
-
-                      {/* Top Row */}
-                      <div className="relative z-10 flex items-center justify-between w-full">
-                        <span className="text-2xl font-extrabold tracking-tight drop-shadow-sm">
-                          {padded}
-                        </span>
-                        {item.isToday ? (
-                          <span className="text-[10px] font-extrabold uppercase tracking-wider bg-amber-300 text-[#111111] px-2.5 py-1 rounded-full shadow-sm">
-                            ★ Today
-                          </span>
-                        ) : (
-                          <span className="text-[11px] font-semibold uppercase tracking-wider text-amber-100/90">
-                            {item.weekday}
-                          </span>
-                        )}
-                      </div>
-
-                      {/* Bottom Row */}
-                      <div className="relative z-10 flex items-center justify-between w-full">
-                        <span className="text-sm font-bold tracking-wide drop-shadow-sm">
-                          {loadingDay === item.day ? "Opening..." : "Unwrap"}
-                        </span>
-                        <span
+                    {!isOpen && (
+                      <button
+                        type="button"
+                        disabled={loadingDay === item.day}
+                        onClick={() => handleReveal(item.day)}
+                        className="group absolute inset-0 w-full h-full p-5 rounded-2xl bg-gradient-to-br from-[#d82036] via-[#c4192e] to-[#991122] text-white shadow-lg shadow-[#d82036]/25 hover:brightness-110 text-left flex flex-col justify-between transition-[filter] duration-200 cursor-pointer"
+                        style={{
+                          backfaceVisibility: "hidden",
+                          WebkitBackfaceVisibility: "hidden",
+                        }}
+                      >
+                        {/* Vertical & Horizontal Gold Gift Ribbons */}
+                        <div
                           aria-hidden="true"
-                          className="text-base text-amber-200 transition-transform duration-200 group-hover:translate-x-1"
-                        >
-                          →
-                        </span>
-                      </div>
-                    </button>
+                          className="pointer-events-none absolute inset-y-0 left-1/2 -translate-x-1/2 w-3 bg-gradient-to-b from-amber-200/30 via-amber-300/45 to-amber-200/30"
+                        />
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 h-3 bg-gradient-to-r from-amber-200/25 via-amber-300/45 to-amber-200/25"
+                        />
 
-                    {/* Back Face: Rich Festive Winner & Prize Card */}
-                    <div
-                      className="absolute inset-0 w-full h-full rounded-2xl bg-gradient-to-b from-[#fffdf7] via-[#fdf5e6] to-[#f8ecd4] overflow-hidden flex flex-col justify-between shadow-md"
-                      style={{
-                        backfaceVisibility: "hidden",
-                        transform: "rotateY(180deg)",
-                      }}
-                    >
-                      <FestiveBackdrop />
+                        {/* Top Row */}
+                        <div className="relative z-10 flex items-center justify-between w-full">
+                          <span className="text-2xl font-extrabold tracking-tight drop-shadow-sm">
+                            {padded}
+                          </span>
+                          {item.isToday ? (
+                            <span className="text-[10px] font-extrabold uppercase tracking-wider bg-amber-300 text-[#111111] px-2.5 py-1 rounded-full shadow-sm">
+                              ★ Today
+                            </span>
+                          ) : (
+                            <span className="text-[11px] font-semibold uppercase tracking-wider text-amber-100/90">
+                              {item.weekday}
+                            </span>
+                          )}
+                        </div>
 
-                      <div className="relative z-10 flex-1 p-5 flex flex-col justify-between">
-                        <div className="flex items-center justify-between">
-                          <span className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#d82036]">
-                            {item.weekday} {padded} Dec
+                        {/* Bottom Row */}
+                        <div className="relative z-10 flex items-center justify-between w-full">
+                          <span className="text-sm font-bold tracking-wide drop-shadow-sm">
+                            {loadingDay === item.day ? "Opening..." : "Unwrap"}
                           </span>
                           <span
                             aria-hidden="true"
-                            className="text-base leading-none"
+                            className="text-base text-amber-200 transition-transform duration-200 group-hover:translate-x-1"
                           >
-                            🎄
+                            →
                           </span>
                         </div>
+                      </button>
+                    )}
 
-                        <div className="space-y-1.5">
-                          <p
-                            className="text-base font-extrabold tracking-tight text-[#111111] truncate"
-                            title={item.user ?? ""}
-                          >
-                            {isOpen ? (item.user ?? "Unassigned") : ""}
-                          </p>
-                          <div
-                            className="inline-flex items-center gap-1.5 max-w-full px-2.5 py-1 rounded-full bg-[#166534] text-white shadow-sm"
-                            title={item.prize ?? ""}
-                          >
+                    {/* Back Face: Rich Festive Winner & Prize Card */}
+                    <div
+                      className="absolute inset-0 w-full h-full rounded-2xl shadow-md"
+                      style={{
+                        backfaceVisibility: "hidden",
+                        WebkitBackfaceVisibility: "hidden",
+                        transform: "rotateY(180deg)",
+                      }}
+                    >
+                      <div className="relative w-full h-full rounded-2xl bg-gradient-to-b from-[#fffdf7] via-[#fdf5e6] to-[#f8ecd4] overflow-hidden flex flex-col justify-between">
+                        <FestiveBackdrop />
+
+                        <div className="relative z-10 flex-1 p-5 flex flex-col justify-between">
+                          <div className="flex items-center justify-between">
+                            <span className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#d82036]">
+                              {item.weekday} {padded} Dec
+                            </span>
                             <span
                               aria-hidden="true"
-                              className="text-xs shrink-0"
+                              className="text-base leading-none"
                             >
-                              🎁
+                              🎄
                             </span>
-                            <span className="text-xs font-semibold truncate">
-                              {isOpen ? (item.prize ?? "Mystery Prize") : ""}
-                            </span>
+                          </div>
+
+                          <div className="space-y-1.5">
+                            <p
+                              className="text-base font-extrabold tracking-tight text-[#111111] truncate"
+                              title={item.user ?? ""}
+                            >
+                              {isOpen ? (item.user ?? "Unassigned") : ""}
+                            </p>
+                            <div
+                              className="inline-flex items-center gap-1.5 max-w-full px-2.5 py-1 rounded-full bg-[#166534] text-white shadow-sm"
+                              title={item.prize ?? ""}
+                            >
+                              <span
+                                aria-hidden="true"
+                                className="text-xs shrink-0"
+                              >
+                                🎁
+                              </span>
+                              <span className="text-xs font-semibold truncate">
+                                {isOpen ? (item.prize ?? "Mystery Prize") : ""}
+                              </span>
+                            </div>
                           </div>
                         </div>
                       </div>
