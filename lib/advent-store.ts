@@ -29,6 +29,7 @@ export type PublicDay = {
   weekday: string;
   status: "locked" | "ready" | "revealed";
   isToday: boolean;
+  unlocksAt?: number;
   user?: string | null;
   prize?: string | null;
 };
@@ -63,20 +64,52 @@ const DEFAULT_PRIZES: PrizeItem[] = [
   { name: "Half Day Off", quantity: 2 },
 ];
 
-export function getServerToday(): Date {
+const REVEAL_TIME_ZONE = "Europe/London";
+const REVEAL_SECONDS_OF_DAY = (9 * 60 + 30) * 60; // 9:30am UK time
+
+function getUkClock(now: Date) {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-GB", {
+      timeZone: REVEAL_TIME_ZONE,
+      year: "numeric",
+      month: "numeric",
+      day: "numeric",
+      hour: "numeric",
+      minute: "numeric",
+      second: "numeric",
+      hourCycle: "h23",
+    })
+      .formatToParts(now)
+      .map((p) => [p.type, Number(p.value)]),
+  );
+  return {
+    year: parts.year,
+    month: parts.month,
+    day: parts.day,
+    secondsOfDay: parts.hour * 3600 + parts.minute * 60 + parts.second,
+  };
+}
+
+export function getServerToday(now: Date = new Date()): Date {
   // Remove or guard with `process.env.NODE_ENV !== "production"` once testing is complete
   if (process.env.NODE_ENV !== "production" && process.env.MOCK_DATE) {
     const [y, m, d] = process.env.MOCK_DATE.split("-").map(Number);
     if (y && m && d) {
-      const mocked = new Date(y, m - 1, d);
-      mocked.setHours(0, 0, 0, 0);
-      return mocked;
+      return new Date(y, m - 1, d);
     }
   }
 
-  const now = new Date();
-  now.setHours(0, 0, 0, 0);
-  return now;
+  const uk = getUkClock(now);
+  return new Date(uk.year, uk.month - 1, uk.day);
+}
+
+export function isRevealTimeReached(now: Date = new Date()): boolean {
+  return getUkClock(now).secondsOfDay >= REVEAL_SECONDS_OF_DAY;
+}
+
+function getTodayUnlockTimestamp(now: Date): number {
+  const secondsToGo = REVEAL_SECONDS_OF_DAY - getUkClock(now).secondsOfDay;
+  return now.getTime() + secondsToGo * 1000;
 }
 
 export function getAdventWeekdays(year: number): number[] {
@@ -191,7 +224,9 @@ export async function getPublicCalendar(): Promise<{
 }> {
   const store = await readStore();
   const validDays = getAdventWeekdays(store.year);
-  const now = getServerToday();
+  const clockNow = new Date();
+  const now = getServerToday(clockNow);
+  const awaitingRevealTime = !isRevealTimeReached(clockNow);
 
   const days: PublicDay[] = validDays.map((day) => {
     const doorDate = new Date(store.year, ADVENT_MONTH, day);
@@ -201,11 +236,19 @@ export async function getPublicCalendar(): Promise<{
     const isLocked = doorDate.getTime() > now.getTime();
     const isToday = doorDate.getTime() === now.getTime();
     const isPast = doorDate.getTime() < now.getTime();
-    const isRevealed =
-      !isLocked && (isPast || store.revealedDays.includes(day));
+    const isRevealed = !isLocked && isPast;
 
     if (isLocked) {
       return { day, weekday, status: "locked", isToday: false };
+    }
+    if (isToday && awaitingRevealTime) {
+      return {
+        day,
+        weekday,
+        status: "locked",
+        isToday,
+        unlocksAt: getTodayUnlockTimestamp(clockNow),
+      };
     }
     if (!isRevealed) {
       return { day, weekday, status: "ready", isToday };

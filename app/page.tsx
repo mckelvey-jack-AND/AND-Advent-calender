@@ -1,5 +1,7 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
+import { cookies } from "next/headers";
+import { OPENED_COOKIE } from "@/lib/opened-doors";
 import { getPublicCalendar } from "@/lib/advent-store";
 import AdventGrid from "@/components/AdventGrid";
 import SnowfallBackground from "@/components/SnowfallBackground";
@@ -8,6 +10,7 @@ import FestiveStreetBackdrop from "@/components/FestiveStreetBackdrop";
 async function CalendarSection() {
   await connection();
   const { year, days } = await getPublicCalendar();
+  const openedRaw = (await cookies()).get(OPENED_COOKIE)?.value ?? "";
 
   return (
     <>
@@ -23,7 +26,7 @@ async function CalendarSection() {
         </p>
       </header>
 
-      <AdventGrid initialDays={days} />
+      <AdventGrid initialDays={days} initialOpenedRaw={openedRaw} />
     </>
   );
 }

@@ -3,8 +3,8 @@ import {
   ADVENT_MONTH,
   getAdventWeekdays,
   getServerToday,
+  isRevealTimeReached,
   readStore,
-  writeStore,
 } from "@/lib/advent-store";
 
 export async function POST(request: Request) {
@@ -37,10 +37,11 @@ export async function POST(request: Request) {
       );
     }
 
-    if (!store.revealedDays.includes(day)) {
-      store.revealedDays.push(day);
-      store.revealedDays.sort((a, b) => a - b);
-      await writeStore(store);
+    if (doorDate.getTime() === today.getTime() && !isRevealTimeReached()) {
+      return NextResponse.json(
+        { error: "Today's winner is revealed at 9:30am UK time." },
+        { status: 403 },
+      );
     }
 
     const entry = store.assignments[day] ?? { user: null, prize: null };

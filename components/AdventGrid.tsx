@@ -1,11 +1,41 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import type { PublicDay } from "@/lib/advent-store";
+import {
+  OPENED_COOKIE,
+  parseOpened,
+  type OpenedResult,
+} from "@/lib/opened-doors";
 
-const BROWSER_OPENED_KEY = "advent_browser_opened_days";
 const CALENDAR_YEAR = 2026;
 const WEEKDAY_COLUMNS = ["Mon", "Tue", "Wed", "Thu", "Fri"] as const;
+
+const COOKIE_MAX_AGE = 60 * 60 * 24 * 60;
+const cookieListeners = new Set<() => void>();
+
+function subscribeToOpened(callback: () => void) {
+  cookieListeners.add(callback);
+  return () => {
+    cookieListeners.delete(callback);
+  };
+}
+
+function getOpenedSnapshot() {
+  const match = document.cookie
+    .split("; ")
+    .find((c) => c.startsWith(`${OPENED_COOKIE}=`));
+  return match ? match.slice(OPENED_COOKIE.length + 1) : "";
+}
+
+function saveOpened(day: number, result: OpenedResult) {
+  const current = parseOpened(getOpenedSnapshot());
+  current[day] = result;
+  document.cookie = `${OPENED_COOKIE}=${encodeURIComponent(
+    JSON.stringify(current),
+  )}; path=/; max-age=${COOKIE_MAX_AGE}; samesite=lax`;
+  cookieListeners.forEach((listener) => listener());
+}
 
 function formatDay(day: number) {
   return String(day).padStart(2, "0");
@@ -71,44 +101,44 @@ function FestiveBackdrop() {
 
 export default function AdventGrid({
   initialDays,
+  initialOpenedRaw,
 }: {
   initialDays: PublicDay[];
+  initialOpenedRaw: string;
 }) {
   const [days, setDays] = useState<PublicDay[]>(initialDays);
   const [loadingDay, setLoadingDay] = useState<number | null>(null);
-  const [openedInBrowser, setOpenedInBrowser] = useState<number[]>([]);
+  const [animatingDay, setAnimatingDay] = useState<number | null>(null);
+  const openedRaw = useSyncExternalStore(
+    subscribeToOpened,
+    getOpenedSnapshot,
+    () => initialOpenedRaw,
+  );
+  const opened = useMemo(() => parseOpened(openedRaw), [openedRaw]);
 
   useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem(BROWSER_OPENED_KEY);
-      if (!raw) return;
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed)) {
-        setOpenedInBrowser(parsed.map(Number).filter(Number.isInteger));
-      }
-    } catch {
-      // Ignore localStorage errors in restricted browser modes
-    }
-  }, []);
-
-  function recordBrowserOpen(day: number) {
-    setOpenedInBrowser((prev) => {
-      if (prev.includes(day)) return prev;
-      const updated = [...prev, day].sort((a, b) => a - b);
-      try {
-        window.localStorage.setItem(
-          BROWSER_OPENED_KEY,
-          JSON.stringify(updated),
-        );
-      } catch {
-        // Ignore localStorage errors
-      }
-      return updated;
-    });
-  }
+    const timers = days
+      .filter((d) => d.status === "locked" && d.unlocksAt)
+      .map((d) =>
+        window.setTimeout(
+          () => {
+            setDays((prev) =>
+              prev.map((p) =>
+                p.day === d.day
+                  ? { ...p, status: "ready", unlocksAt: undefined }
+                  : p,
+              ),
+            );
+          },
+          Math.max(0, d.unlocksAt! - Date.now()),
+        ),
+      );
+    return () => timers.forEach(window.clearTimeout);
+  }, [days]);
 
   const handleReveal = async (dayNumber: number) => {
     setLoadingDay(dayNumber);
+    setAnimatingDay(dayNumber);
     try {
       const res = await fetch("/api/advent/reveal", {
         method: "POST",
@@ -119,7 +149,7 @@ export default function AdventGrid({
       if (!res.ok) return;
       const data = await res.json();
 
-      recordBrowserOpen(dayNumber);
+      saveOpened(dayNumber, { user: data.user, prize: data.prize });
       setDays((prev) =>
         prev.map((d) =>
           d.day === dayNumber
@@ -186,15 +216,19 @@ export default function AdventGrid({
                       </span>
                     </div>
                     <p className="text-xs font-medium text-neutral-400">
-                      ❄️ Unlocks {item.weekday} {item.day} Dec
+                      {item.unlocksAt
+                        ? "🎁 Opens today at 9:30am"
+                        : `❄️ Unlocks ${item.weekday} ${item.day} Dec`}
                     </p>
                   </div>
                 );
               }
 
               // State 2 & 3: 3D Flip Card (Wrapped Present -> Festive Unveiled Card)
-              const isOpen = item.status === "revealed";
-              const wasOpenedHere = openedInBrowser.includes(item.day);
+              const local = opened[item.day];
+              const isOpen = item.status === "revealed" || Boolean(local);
+              const user = item.user ?? local?.user ?? null;
+              const prize = item.prize ?? local?.prize ?? null;
 
               return (
                 <div
@@ -203,7 +237,11 @@ export default function AdventGrid({
                   style={{ perspective: "1000px" }}
                 >
                   <div
-                    className="relative w-full h-full transition-transform duration-700 ease-in-out"
+                    className={`relative w-full h-full ${
+                      animatingDay === item.day
+                        ? "transition-transform duration-700 ease-in-out"
+                        : ""
+                    }`}
                     style={{
                       transformStyle: "preserve-3d",
                       WebkitTransformStyle: "preserve-3d",
@@ -291,13 +329,13 @@ export default function AdventGrid({
                           <div className="space-y-1.5">
                             <p
                               className="text-base font-extrabold tracking-tight text-[#111111] truncate"
-                              title={item.user ?? ""}
+                              title={user ?? ""}
                             >
-                              {isOpen ? (item.user ?? "Unassigned") : ""}
+                              {isOpen ? (user ?? "Unassigned") : ""}
                             </p>
                             <div
                               className="inline-flex items-center gap-1.5 max-w-full px-2.5 py-1 rounded-full bg-[#166534] text-white shadow-sm"
-                              title={item.prize ?? ""}
+                              title={prize ?? ""}
                             >
                               <span
                                 aria-hidden="true"
@@ -306,7 +344,7 @@ export default function AdventGrid({
                                 🎁
                               </span>
                               <span className="text-xs font-semibold truncate">
-                                {isOpen ? (item.prize ?? "Mystery Prize") : ""}
+                                {isOpen ? (prize ?? "Mystery Prize") : ""}
                               </span>
                             </div>
                           </div>
