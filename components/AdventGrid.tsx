@@ -217,7 +217,7 @@ export default function AdventGrid({
                     </div>
                     <p className="text-xs font-medium text-neutral-400">
                       {item.unlocksAt
-                        ? "🎁 Opens today at 9:30am"
+                        ? "🎁 Opens today at 10:30am"
                         : `❄️ Unlocks ${item.weekday} ${item.day} Dec`}
                     </p>
                   </div>

@@ -65,7 +65,7 @@ const DEFAULT_PRIZES: PrizeItem[] = [
 ];
 
 const REVEAL_TIME_ZONE = "Europe/London";
-const REVEAL_SECONDS_OF_DAY = (9 * 60 + 30) * 60; // 9:30am UK time
+const REVEAL_SECONDS_OF_DAY = (10 * 60 + 30) * 60; // 10:30am UK time
 
 function getUkClock(now: Date) {
   const parts = Object.fromEntries(

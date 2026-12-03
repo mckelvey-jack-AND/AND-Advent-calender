@@ -39,7 +39,7 @@ export async function POST(request: Request) {
 
     if (doorDate.getTime() === today.getTime() && !isRevealTimeReached()) {
       return NextResponse.json(
-        { error: "Today's winner is revealed at 9:30am UK time." },
+        { error: "Today's winner is revealed at 10:30am UK time." },
         { status: 403 },
       );
     }
